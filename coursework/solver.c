@@ -1,5 +1,10 @@
 #include "sudoku.h"
+
 static int recursion_steps = 0;
+
+int get_recursion_steps(void) { return recursion_steps;  }
+void reset_recursion_steps(void) { recursion_steps = 0; }
+
 void give_hint(Sudoku* game) {
     if (!game || !game->solution_ready) return;
 
@@ -59,7 +64,7 @@ int pre_solve(Sudoku* game) {
     return 0;
 }
 
-int is_valid(Square*** grid, int row, int col, int digit) {
+int is_valid(Square*** grid, int row, int col, int digit) {                                     // Оптимизировать: много проверок для каждой клетки через циклы 
     for (int j = 0; j < 9; j++)
         if (j != col && grid[row][j]->data.bits.value == digit) return 0;
     for (int i = 0; i < 9; i++)
@@ -74,7 +79,7 @@ int is_valid(Square*** grid, int row, int col, int digit) {
     return 1;
 }
 
-int find_best_empty(Square*** grid, int* r, int* c) {
+int find_best_empty(Square*** grid, int* r, int* c) {                                   // проход по всему полю на каждом шаге рекурсии 
     int min_possibilities = 10;
     int found = 0;
 
@@ -99,12 +104,12 @@ int find_best_empty(Square*** grid, int* r, int* c) {
     return found;
 }
 
-int solve_sudoku(Sudoku* game) {
+int solve_sudoku(Sudoku* game) {                                        // пвторная проверка is_valid после нахождения find_best_empty
     recursion_steps++;
-    if (recursion_steps % 500 == 0) {
+    /*if (recursion_steps % 500 == 0) {
         printf("Solving steps: %d\n", recursion_steps);
         fflush(stdout);
-    }
+    }*/
 
     int row, col;
     if (!find_best_empty(game->grid, &row, &col)) {

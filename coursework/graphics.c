@@ -439,7 +439,7 @@ void handle_input(WPARAM key) {
             }
         }
         // Авторешение (R)
-        else if (key == 'R' || key == 'r') {
+        else if (key == 'R' || key == 'r') {                    // можно обойтись без повторного решения 
             if (current_game) {
                 solve_sudoku(current_game);
             }
