@@ -1,3 +1,4 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <windows.h>
 #include "sudoku.h"
@@ -61,8 +62,58 @@ static double test_one(int** p, int* steps, int* ok) {
 	return sum / RUNS;
 }
 
-int main() {
+static void test_folder(const char* difficulty) {
+	char pattern[MAX_PATH];
+	snprintf(pattern, sizeof(pattern), "puzzles/%s/*.txt", difficulty);
 
+	WIN32_FIND_DATAA fd;
+	HANDLE h = FindFirstFileA(pattern, &fd);
+	if (h == INVALID_HANDLE_VALUE) {
+		printf("[%s] folder is empty\n", difficulty);
+		return;
+	}
+
+	printf("\n--- %s ---\n", difficulty);
+	printf("%-24s %10s %12s\n", "file", "avg,ms", "steps");
+
+	double total_time = 0;
+	long long total_steps = 0;
+	int count = 0;
+
+	do {
+		if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+
+		char path[MAX_PATH];
+		snprintf(path, sizeof(path), "puzzles/%s/%s", difficulty, fd.cFileName);
+
+		int** p = rpuzzle(path);
+		if (!p) {
+			printf("%-24s Read error\n", fd.cFileName);
+			continue;
+		}
+
+		int steps = 0;
+		int ok = 0;
+		double avg = test_one(p, &steps, &ok);
+		printf("%-24s %10.3f %12d %s\n", fd.cFileName, avg, steps, ok ? "" : "(NOT SOLVED)");
+
+		total_time += avg;
+		total_steps += steps;
+		count++;
+		free_puzzle(p);
+	} while (FindNextFileA(h, &fd));
+
+	FindClose(h);
+
+	if (count > 0)
+		printf("average by %s: %.3f ms %lld steps (files: %d)\n", difficulty, total_time / count, total_steps / count, count);
+}
+
+int main() {
+	test_folder("easy");
+	test_folder("medium");
+	test_folder("hard");
+	return 0;
 }
 
 
