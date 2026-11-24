@@ -256,6 +256,13 @@ void render_frame(void) {
     glClearColor(0.95f, 0.7f, 0.85f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glLoadIdentity();
+    static LARGE_INTEGER freq;
+    static double total_ms;
+    static int frames = 0;
+    if (freq.QuadPart == 0) QueryPerformanceFrequency(&freq);
+
+    LARGE_INTEGER a, b;
+    QueryPerformanceCounter(&a);
 
     switch (current_state) {
     case STATE_MENU: draw_menu(); break;
@@ -269,6 +276,17 @@ void render_frame(void) {
         break;
     }
 
+    glFinish();
+    QueryPerformanceCounter(&b);
+    total_ms = (double)(b.QuadPart - a.QuadPart) * 1000 / (double)freq.QuadPart;
+
+    if (++frames == 60) {
+        char msg[64];
+        sprintf(msg, sizeof(msg), "avg frame: %.3f ms\n", total_ms / frames);
+        OutputDebugStringA(msg);
+        total_ms = 0; 
+        frames = 0;
+    }
     SwapBuffers(hDC);
 }
 
