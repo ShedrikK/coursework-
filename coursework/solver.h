@@ -9,5 +9,7 @@ int find_best_empty(Square*** grid, int* r, int* c);
 int solve_sudoku(Sudoku* game);
 int get_recursion_steps(void);
 void reset_recursion_steps(void);
+long long get_is_valid_calls(void);
+void reset_is_valid_calls(void);
 
 #endif

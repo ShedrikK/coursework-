@@ -1,7 +1,9 @@
 #include "sudoku.h"
 
 static int recursion_steps = 0;
-
+static long long is_valid_calls = 0;
+long long get_is_valid_calls(void) { return is_valid_calls; }
+void reset_is_valid_calls(void) { is_valid_calls = 0; }
 int get_recursion_steps(void) { return recursion_steps;  }
 void reset_recursion_steps(void) { recursion_steps = 0; }
 
@@ -65,6 +67,7 @@ int pre_solve(Sudoku* game) {
 }
 
 int is_valid(Square*** grid, int row, int col, int digit) {                                     // Оптимизировать: много проверок для каждой клетки через циклы 
+    is_valid_calls++;
     for (int j = 0; j < 9; j++)
         if (j != col && grid[row][j]->data.bits.value == digit) return 0;
     for (int i = 0; i < 9; i++)

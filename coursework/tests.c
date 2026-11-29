@@ -3,14 +3,15 @@
 #include <windows.h>
 #include "sudoku.h"
 #include "solver.h"
+#include "sudoku.h"
 
 
 #define RUNS 30
 
 static double now_ms() {
 	LARGE_INTEGER ticks_per_sec, counter;
-	QueryPerformanceFolder(&ticks_per_sec);
-	QueryPerformanceFolder(&counter);
+	QueryPerformanceFrequency(&ticks_per_sec);
+	QueryPerformanceCounter(&counter);
 	return (double)counter.QuadPart * 1000.0 / (double)ticks_per_sec.QuadPart;
 }
 
@@ -25,7 +26,7 @@ static int** rpuzzle(const char* path) {
 	}
 
 	for (int i = 0; i < 9; i++) {
-		puzzle[i] = malloc(9 * sizeof(int*));
+		puzzle[i] = malloc(9 * sizeof(int));
 		for (int j = 0; j < 9; j++) {
 			if (fscanf(f, "%d", &puzzle[i][j]) != 1 || puzzle[i][j] < 0 || puzzle[i][j] > 9) {
 				for (int k = 0; k <= i; k++) {
@@ -51,13 +52,13 @@ static void free_puzzle(int** p) {
 static double test_one(int** p, int* steps, int* ok) {
 	double sum = 0;
 	for (int r = 0; r < RUNS; r++) {
-		Sudoku* g = SetUpPuzzle();
+		Sudoku* g = setUpPuzzle(p);
 		reset_recursion_steps();
 		double t0 = now_ms();
 		*ok = solve_sudoku(g);
 		sum += now_ms() - t0;
 		*steps = get_recursion_steps();
-		free(g);
+		free_puzzle(g);
 	}
 	return sum / RUNS;
 }
@@ -109,6 +110,24 @@ static void test_folder(const char* difficulty) {
 		printf("average by %s: %.3f ms %lld steps (files: %d)\n", difficulty, total_time / count, total_steps / count, count);
 }
 
+static void test_load() {
+	double t0 = now_ms();
+	for (int i = 0; i < 200; i++) {
+		int** p = load_random_puzzle_by_difficult("hard");
+		free_puzzle(p);
+	}
+	printf("load_random_puzzle: %.3f ms\n", (now_ms() - t0) / 200);
+}
+
+static void test_start(int** p) {
+	double t0 = now_ms();
+	for (int i = 0; i < RUNS; i++) {
+		Sudoku* g = setUpPuzzle(p);
+		pre_solve(g);
+		free_sudoku(g);
+	}
+	printf("setUp + pre_solve: %.3f ms\n", (now_ms() - t0 / RUNS));
+}
 int main() {
 	test_folder("easy");
 	test_folder("medium");

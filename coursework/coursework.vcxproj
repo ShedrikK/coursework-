@@ -129,7 +129,6 @@
     <ClCompile Include="puzzle.c" />
     <ClCompile Include="puzzle_loader.c" />
     <ClCompile Include="solver.c" />
-    <ClCompile Include="tests.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="common.h" />

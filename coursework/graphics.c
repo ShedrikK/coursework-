@@ -282,7 +282,7 @@ void render_frame(void) {
 
     if (++frames == 60) {
         char msg[64];
-        sprintf(msg, sizeof(msg), "avg frame: %.3f ms\n", total_ms / frames);
+        snprintf(msg, sizeof(msg), "avg frame: %.3f ms\n", total_ms / frames);
         OutputDebugStringA(msg);
         total_ms = 0; 
         frames = 0;
