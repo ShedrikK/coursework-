@@ -2,9 +2,7 @@
 #include "sudoku.h"
 
 static int recursion_steps = 0;
-static long long is_valid_calls = 0;
-long long get_is_valid_calls(void) { return is_valid_calls; }
-void reset_is_valid_calls(void) { is_valid_calls = 0; }
+
 int get_recursion_steps(void) { return recursion_steps;  }
 void reset_recursion_steps(void) { recursion_steps = 0; }
 
@@ -72,51 +70,14 @@ int pre_solve(Sudoku* game) {
     return 0;
 }
 
-int is_valid(Square*** grid, int row, int col, int digit) {                                     // Оптимизировать: много проверок для каждой клетки через циклы 
-    is_valid_calls++;
-    for (int j = 0; j < 9; j++)
-        if (j != col && grid[row][j]->data.bits.value == digit) return 0;
-    for (int i = 0; i < 9; i++)
-        if (i != row && grid[i][col]->data.bits.value == digit) return 0;
 
-    int start_r = row - row % 3;
-    int start_c = col - col % 3;
-    for (int i = 0; i < 3; i++)
-        for (int j = 0; j < 3; j++)
-            if (grid[start_r + i][start_c + j]->data.bits.value == digit) return 0;
-
-    return 1;
-}
-
-int find_best_empty(Square*** grid, int* r, int* c) {                                   // проход по всему полю на каждом шаге рекурсии 
-    int min_possibilities = 10;
-    int found = 0;
-
-    for (int i = 0; i < 9; i++) {
-        for (int j = 0; j < 9; j++) {
-            if (grid[i][j]->data.bits.value == 0) {
-                int count = 0;
-                for (int d = 1; d <= 9; d++) {
-                    if (is_valid(grid, i, j, d)) count++;
-                }
-
-                if (count < min_possibilities) {
-                    min_possibilities = count;
-                    *r = i;
-                    *c = j;
-                    found = 1;
-                    if (min_possibilities == 1) return 1;
-                }
-            }
-        }
-    }
-    return found;
-}
 int search(State* s) {
     recursion_steps++;
 
     int best = -1, best_cnt = 10;
     unsigned short best_mask = 0;
+
+    int best_r = -1, best_c = -1, best_b = -1;
 
     for (int i = 0; i < 81; i++) {
         if (s->cell[i]) continue;
@@ -127,15 +88,20 @@ int search(State* s) {
             best_cnt = n;
             best = i;
             best_mask = candidates;
+
+            best_r = r;                                                         // повторные вычисления 
+            best_c = c; 
+            best_b = (r / 3) * 3 + c / 3;
+
             if (n <= 1) break;
         }
     }
     if (best < 0) return 1;
     if (best_cnt == 0) return 0;
 
-    int r = best / 9;
-    int c = best % 9;
-    int b = (r / 3) * 3 + c / 3;
+    int r = best_r;
+    int c = best_c;
+    int b = best_b;
     while (best_mask) {
         unsigned long bit;
         _BitScanForward(&bit, best_mask);
@@ -154,7 +120,7 @@ int search(State* s) {
     }
     return 0;
 }
-int solve_sudoku(Sudoku* game) {                                        // пвторная проверка is_valid после нахождения find_best_empty
+int solve_sudoku(Sudoku* game) {                                       
     State s = { 0 };
     for (int i = 0; i < 9; i++) {
         for (int j = 0; j < 9; j++) {
@@ -176,29 +142,4 @@ int solve_sudoku(Sudoku* game) {                                        // пвтор
             }
         }
         return 1;
-    
-    
-    //recursion_steps++;
-    ///*if (recursion_steps % 500 == 0) {
-    //    printf("Solving steps: %d\n", recursion_steps);
-    //    fflush(stdout);
-    //}*/
-
-    //int row, col;
-    //if (!find_best_empty(game->grid, &row, &col)) {
-    //    return 1;
-    //}
-
-    //Square* sq = game->grid[row][col];
-    //for (int digit = 1; digit <= 9; digit++) {
-    //    if (is_valid(game->grid, row, col, digit)) {
-    //        sq->data.bits.value = digit;
-    //        if (solve_sudoku(game)) {
-    //            return 1;
-    //        }
-    //        sq->data.bits.value = 0;
-    //    }
-    //}
-
-    //return 0;
 }
